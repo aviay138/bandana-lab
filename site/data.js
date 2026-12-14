@@ -12,6 +12,11 @@ const sources=Object.assign({},old.sources,{
  rag:{title:'レクリエーション, RAG Music',url:'https://www.ragnet.co.jp/elderly-blind-recreation/2',lang:'JA',use:'משחקי חושים בעיניים מכוסות'},
  fourh:{title:'4-H Science Blast: Sensory Awareness',url:'https://www.canr.msu.edu/uploads/236/74422/4-H_Science_Blast-Sensory_Awareness_AA.pdf',lang:'EN',use:'טעם, ריח ומגע'},
  boxed:{title:'Surprise Box, Genius of Play',url:'https://canadiantoyassociation.ca/genius/play-ideas-tips/play-ideas/surprise-box.aspx',lang:'EN',use:'זיהוי חפצים במישוש'},
+ buff:{title:'Blind man\'s buff, Wikipedia',url:'https://en.wikipedia.org/wiki/Blind_man%27s_buff',lang:'EN',use:'הפרה העיוורת וגרסאותיה בעולם'},
+ goalball:{title:'Goalball, Scouts UK',url:'https://scouts.org.uk/activities/goalball',lang:'EN',use:'משחקי כדור עם פעמון'},
+ suika:{title:'סויקאוורי, משחק קיץ יפני'},
+ kagome:{title:'קגומה קגומה, משחק ילדים יפני'},
+ blindfoot:{title:'בהשראת כדורגל עיוורים'},
  foxtails:{title:'Bandana Games, Creative Youth Ideas',url:'https://www.creativeyouthideas.com/resources/?p=9860',lang:'EN',use:'זנבות ודגלים'}
 });
 const fresh=games100.map(g=>({...g,id:1000+g.id,theme:TH[g.theme],key:g.theme,time:g.min,cover:g.blind,bond:true,source:g.src,illustrated:true}));

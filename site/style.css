@@ -121,3 +121,7 @@ textarea{width:100%;margin:6px 0 12px;resize:vertical}.row{display:flex;flex-wra
 .dscene{border:2px solid var(--ink);border-radius:22px;overflow:hidden;margin:8px 0 14px;clear:both}.dscene .scene:hover{transform:none}
 .run .dscene{width:min(100%,520px);margin-inline:auto}
 .safety{background:#fff3d1;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;margin-top:16px}
+/* כל המשחקים ברשימה אחת, לפי קטגוריות */
+.grid .group{grid-column:1/-1;font-size:1.5rem;margin:18px 0 0;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.group span{font:700 .95rem Assistant,sans-serif;color:var(--muted)}
+.card{content-visibility:auto;contain-intrinsic-size:auto 390px}

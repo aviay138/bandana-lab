@@ -16,7 +16,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 /* ---------- שלד ---------- */
 const themeKeys=Object.keys(themeNames);
 const hang=['e','t','s','n','b'].map(k=>[themeNames[k],20+themeKeys.indexOf(k),{e:'בחושך',t:'אמון',s:'חושים',n:'טבע ואש',b:'בנדנות'}[k]]);
-const tabs=[['home','home','פעילויות'],['play','play','משחקים'],['tools','tools','כלים'],['plan','plan','המערך שלי']];
+const tabs=[['home','home','כל המשחקים'],['play','play','על המסך'],['tools','tools','כלים'],['plan','plan','המערך שלי']];
 $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילויות</a>
 <header class="bar"><a class="brand" href="#home">${A.buddy('היכרות')}<span>בנדנה!</span></a>
 <nav class="tabs" aria-label="ניווט ראשי">${tabs.map(([v,i,l])=>`<a href="#${v}" data-tab="${v}">${A.icon(i)}<span>${l}</span>${v==='plan'?'<b class="badge" hidden></b>':''}</a>`).join('')}</nav>
@@ -74,8 +74,8 @@ function card(g){const t=A.themes[g.theme];return `<article class="card" style="
  <span class="tagrow"><span class="pill">${E(g.theme)}</span>${isPlan(g)?'<span class="pill alt">מערך</span>':''}${g.mine?'<span class="pill new">שלנו</span>':''}${g.cover?'<span class="pill alt">בכיסוי</span>':''}</span>
  <h3>${E(g.name)}</h3><p>${E(g.goal)}</p>${meta(g)}</button>
  <button type="button" class="add" data-add="${g.id}" aria-pressed="${plan.includes(g.id)}" aria-label="הוספה למערך: ${E(g.name)}">${A.icon(plan.includes(g.id)?'check':'plus')}</button></article>`;}
-function render(){const found=result();$('#count').textContent=`${found.length} משחקים`;$('#more').hidden=found.length<=page;
- $('#cards').innerHTML=found.length?found.slice(0,page).map(card).join(''):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
+function render(){const found=result();page=Infinity;$('#count').textContent=`${found.length} משחקים`;$('#more').hidden=found.length<=page;
+ $('#cards').innerHTML=found.length?(cat===-1?themeKeys.map(k=>{const l=found.filter(g=>g.key===k).sort((a,b)=>a.mine-b.mine);return l.length?`<h3 class="group">${themeNames[k]} <span>${l.length} משחקים</span></h3>${l.map(card).join('')}`:'';}).join(''):found.map(card).join('')):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
 function selectCat(k){cat=k;page=12;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
 function reset(k=-1){for(const i of ['query','age','people','time'])$('#'+i).value='';selectCat(k);}
 const jump=k=>{reset(k);$('#library').scrollIntoView();};
