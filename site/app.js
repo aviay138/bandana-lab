@@ -36,18 +36,22 @@ $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילו
  </div>
 </section>
 
-<details id="index" class="section idx">
- <summary><span>אינדקס קטגוריות</span><small>${themeKeys.length} קטגוריות · ${main.length} משחקים</small></summary>
+<div id="scrim" hidden></div>
+<aside id="drawer" aria-label="אינדקס קטגוריות" aria-hidden="true">
+ <header><b>קטגוריות</b><small>${themeKeys.length} קטגוריות · ${main.length} משחקים</small><button type="button" class="dclose" data-drawer="0" aria-label="סגירה">✕</button></header>
+ <div class="dbody">
  ${SECTIONS.map(([t,ks])=>`<div class="irow"><h3>${t}</h3><div class="ipills">${ks.map(k=>{const th=A.themes[themeNames[k]];return `<button type="button" class="ipill" data-jump="${20+themeKeys.indexOf(k)}" title="${E(BLURB[k])}" style="--c:${th.c};--soft:${th.soft}">${themeNames[k]}<em>${countOf(k)}</em></button>`;}).join('')}</div></div>`).join('')}
  <details class="ifull"><summary>כל המשחקים לפי קטגוריה</summary>
  ${SECTIONS.map(([t,ks])=>ks.map(k=>`<h4 style="--c:${A.themes[themeNames[k]].c}">${themeNames[k]} <span>${countOf(k)}</span></h4><ul class="ilist">${games.filter(g=>g.key===k).map(g=>`<li><button type="button" class="link" data-open="${g.id}">${E(g.name)}</button></li>`).join('')}</ul>`).join('')).join('')}
  </details>
-</details>
+
+ </div>
+</aside>
 
 <section id="library" class="section" aria-labelledby="library-title">
  <h2 id="library-title">מה משחקים היום?</h2>
  <div class="search">${A.icon('search')}<label class="sr" for="query">חיפוש</label><input id="query" type="search" placeholder="חפשו: ריח, דגל, זיכרון..."></div>
- <div class="chips" id="chips" aria-label="סוג פעילות">${[[-1,'הכול'],[17,'שלנו'],[7,'עם כיסוי עיניים'],[8,'בלי כיסוי'],[18,'המועדפים שלי']].map(([i,c])=>`<button type="button" data-cat="${i}" aria-pressed="${i===-1}">${c}</button>`).join('')}</div>
+ <div class="chips" id="chips" aria-label="סוג פעילות"><button type="button" class="menubtn" data-drawer="1">☰ קטגוריות</button>${[[-1,'הכול'],[17,'שלנו'],[7,'עם כיסוי עיניים'],[8,'בלי כיסוי'],...themeKeys.map((k,i)=>[20+i,themeNames[k]]),[18,'המועדפים שלי']].map(([i,c])=>`<button type="button" data-cat="${i}" aria-pressed="${i===-1}">${c}</button>`).join('')}</div>
  <div class="filter">
   <label>${A.icon('age')}<span>גיל צעיר ביותר</span><select id="age"><option value="">כל גיל</option>${[6,7,8,9,10,11,12,13,14,15,16,18].map(a=>`<option value="${a}">${a}</option>`).join('')}</select></label>
   <label>${A.icon('people')}<span>כמה אתם</span><input type="number" min="1" max="60" inputmode="numeric" id="people" placeholder="12"></label>
@@ -89,7 +93,8 @@ function render(){const found=result();page=Infinity;$('#count').textContent=`${
  $('#cards').innerHTML=found.length?(cat===-1?SECTIONS.map(([t,ks])=>`<h2 class="gsec">${t}</h2>`+ks.map(k=>{const l=found.filter(g=>g.key===k).sort((a,b)=>a.mine-b.mine);return l.length?`<h3 class="group">${themeNames[k]} <span>${l.length} משחקים</span></h3>${l.map(card).join('')}`:'';}).join('')).join(''):found.map(card).join('')):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
 function selectCat(k){cat=k;page=12;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
 function reset(k=-1){for(const i of ['query','age','people','time'])$('#'+i).value='';selectCat(k);}
-const jump=k=>{reset(k);const ix=$('#index');if(ix)ix.open=false;$('#library').scrollIntoView();};
+const drawer=o=>{const d=$('#drawer'),sc=$('#scrim');d.classList.toggle('on',!!o);d.setAttribute('aria-hidden',!o);sc.hidden=!o;document.body.classList.toggle('noscroll',!!o);};
+const jump=k=>{reset(k);drawer(0);$('#library').scrollIntoView();};
 
 /* ---------- כרטיס פעילות ---------- */
 function detail(id){const g=byId(id);if(!g)return;const t=A.themes[g.theme],src=sources[g.source],d=$('#detail');
@@ -152,9 +157,10 @@ let current='';
 function route(){const h=location.hash.slice(1),m=h.match(/^game-(\d+)$/),v=m?'home':(h in views?h:'home');
  if(v!==current){current=v;window.stopPlay?.();for(const k in views)$('#view-'+k).hidden=k!==v;$$('[data-tab]').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===v?'page':'false'));views[v]?.();if(h!=='library')scrollTo(0,0);}
  if(m)detail(+m[1]);}
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
- if('close' in d)b.closest('dialog').close();
- else if(d.open)detail(+d.open);
+document.addEventListener('click',e=>{if(e.target.id==='scrim')return drawer(0);const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
+ if('drawer' in d)drawer(+d.drawer);
+ else if('close' in d)b.closest('dialog').close();
+ else if(d.open){drawer(0);detail(+d.open);}
  else if(d.add)togglePlan(+d.add);
  else if(d.cat)selectCat(+d.cat);
  else if(d.jump)jump(+d.jump);

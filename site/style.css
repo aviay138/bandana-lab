@@ -153,3 +153,17 @@ textarea{width:100%;margin:6px 0 12px;resize:vertical}.row{display:flex;flex-wra
 .idx[open]{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 14px 12px}
 .idx[open]>summary{border:0;padding:0;min-height:40px}
 .idx[open]>summary small{display:inline}
+
+/* מגירה צדדית */
+#scrim{position:fixed;inset:0;background:rgba(20,20,40,.45);z-index:60}
+#drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(86vw,360px);background:#fff;z-index:61;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(0,0,0,.3);transform:translateX(100%);transition:transform .25s;visibility:hidden}
+html[dir=rtl] #drawer{inset-inline-start:auto;right:0}
+html #drawer.on{transform:none;visibility:visible}
+#drawer header{display:flex;align-items:baseline;gap:8px;padding:14px 16px;border-bottom:2px solid var(--line)}
+#drawer header b{font:700 1.2rem Fredoka,Assistant,sans-serif}
+#drawer header small{color:var(--muted);font-size:.8rem;flex:1}
+.dclose{min-width:44px;min-height:44px;font-size:1.1rem;border-radius:50%}
+.dbody{overflow:auto;padding:4px 14px 30px;overscroll-behavior:contain}
+.noscroll{overflow:hidden}
+.menubtn{flex:none;font-weight:700;background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.idx{display:none}
