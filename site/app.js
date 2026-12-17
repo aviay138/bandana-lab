@@ -94,7 +94,7 @@ function detail(id){const g=byId(id);if(!g)return;const t=A.themes[g.theme],src=
  <h3>מתי מסיימים</h3><p>${E(g.end)}</p>
  ${g.safe?`<p class="safety"><b>בטיחות:</b> ${E(g.safe)}</p>`:''}
  ${g.question?`<p class="question"><b>שאלה לסיום:</b> ${E(g.question)}</p>`:''}
- ${g.mine?'<p class="note">אחד המשחקים שלנו.</p>':src?.url?`<p class="note">בהשראת <a href="${E(src.url)}" target="_blank" rel="noreferrer"><bdi>${E(src.title)}</bdi></a></p>`:''}`;
+ ${g.mine?'<p class="note">אחד המשחקים שלנו.</p>':src?.url?`<p class="note">בהשראת <a href="${E(src.url)}" target="_blank" rel="noreferrer"><bdi>${E(src.title)}</bdi></a></p>`:src?`<p class="note">מקור: ${E(src.title)}</p>`:''}`;
  if(!d.open)d.showModal();d.scrollTop=0;}
 
 /* ---------- מצב הנחיה ---------- */
