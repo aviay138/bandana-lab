@@ -2,7 +2,7 @@
 /* מאחד את 100 המשחקים המאוירים עם המאגר הקודם */
 (()=>{
 const {themes100:TH,games100,catalog:old,art:A}=window;
-const look={e:['#4a4fc4','#e3e4ff','stars'],t:['#e8487f','#ffe0ec','dots'],s:['#3b6cf6','#dde7ff','waves'],n:['#2f8f4e','#dcf3df','checks'],b:['#ff5a4e','#ffe0dd','paisley'],c:['#c2710c','#ffedc2','checks'],o:['#8b55e6','#ece0ff','paisley'],y:['#6d4bd1','#ebe5ff','dots'],m:['#d9480f','#ffe8d9','stars'],r:['#c2255c','#ffe0ec','checks'],q:['#0b7285','#d3f9f8','waves'],h:['#1971c2','#d0ebff','stars'],w:['#5f3dc4','#e5dbff','paisley'],z:['#0f8a9d','#d8f3f7','waves'],l:['#3b6cf6','#dde7ff','waves'],k:['#b7791f','#fdf0c9','dots'],u:['#e8590c','#ffe8cc','checks'],v:['#7048e8','#e9e1ff','paisley'],g:['#087f5b','#d3f9e8','stars']};
+const look={e:['#4a4fc4','#e3e4ff','stars'],t:['#e8487f','#ffe0ec','dots'],s:['#3b6cf6','#dde7ff','waves'],n:['#2f8f4e','#dcf3df','checks'],b:['#ff5a4e','#ffe0dd','paisley'],c:['#c2710c','#ffedc2','checks'],o:['#8b55e6','#ece0ff','paisley'],y:['#6d4bd1','#ebe5ff','dots'],m:['#d9480f','#ffe8d9','stars'],r:['#c2255c','#ffe0ec','checks'],q:['#0b7285','#d3f9f8','waves'],h:['#1971c2','#d0ebff','stars'],w:['#5f3dc4','#e5dbff','paisley'],i:['#1c7ed6','#d0ebff','stars'],z:['#0f8a9d','#d8f3f7','waves'],l:['#3b6cf6','#dde7ff','waves'],k:['#b7791f','#fdf0c9','dots'],u:['#e8590c','#ffe8cc','checks'],v:['#7048e8','#e9e1ff','paisley'],g:['#087f5b','#d3f9e8','stars']};
 for(const k in TH)A.themes[TH[k]]={c:look[k][0],soft:look[k][1],print:look[k][2],mood:'happy'};
 const sources=Object.assign({},old.sources,{
  us:{title:'המשחקים שלנו, אביחי אהרוני',lang:'HE',use:'משחקים שכתבנו והעברנו, בהם חוברת משחקי הטבע מפרלסטון'},
@@ -22,7 +22,7 @@ const sources=Object.assign({},old.sources,{
  foxtails:{title:'Bandana Games, Creative Youth Ideas',url:'https://www.creativeyouthideas.com/resources/?p=9860',lang:'EN',use:'זנבות ודגלים'}
 });
 const extra={l:'הקשבה וזיכרון',k:'מישוש וגילוי',u:'על השולחן: בנייה ובנדנה',v:'תקשורת בישיבה',g:'מערכי גיבוש'};
-const order='e t n b s l k c o z g u v y m r q h w'.split(' ');
+const order='e t n b s l k c o z g i u v y m r q h w'.split(' ');
 const TH2={};for(const k of order)TH2[k]=TH[k]||extra[k];
 for(const k in extra)A.themes[extra[k]]={c:look[k][0],soft:look[k][1],print:look[k][2],mood:'happy'};
 const fresh=games100.map(g=>({...g,id:1000+g.id,theme:TH2[g.theme],key:g.theme,time:g.min,cover:g.blind,bond:true,source:g.src,illustrated:true}));

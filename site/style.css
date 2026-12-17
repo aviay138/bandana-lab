@@ -125,21 +125,21 @@ textarea{width:100%;margin:6px 0 12px;resize:vertical}.row{display:flex;flex-wra
 .grid .group{grid-column:1/-1;font-size:1.5rem;margin:18px 0 0;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
 .group span{font:700 .95rem Assistant,sans-serif;color:var(--muted)}
 .card{content-visibility:auto;contain-intrinsic-size:auto 390px}
-/* אינדקס הקטגוריות */
-.lead{max-width:40em}
-.isec{font-size:1.25rem;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
-.itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
-.itile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;background:var(--soft);border:2px solid var(--ink);border-radius:20px;padding:10px 12px 12px;box-shadow:0 4px 0 var(--ink);transition:transform .15s}
-.itile:hover,.itile:focus-visible{transform:translateY(-3px) rotate(-.6deg)}
-.itile .buddy{width:52px;margin-bottom:0}
-.itile b{font:700 1.05rem Fredoka,sans-serif;color:var(--ink)}
-.itile small{font-size:.82rem;line-height:1.35;color:var(--muted)}
-.itile em{font-style:normal;font-weight:700;font-size:.85rem;background:#fff;border:1.5px solid var(--c);border-radius:99px;padding:0 10px;margin-top:auto}
-.ifull{margin-top:22px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:6px 16px}
-.ifull summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
-.ifull h4{margin:18px 0 6px;font-size:1.05rem;border-inline-start:6px solid var(--c);padding-inline-start:10px}
-.ifull h4 span{font-weight:600;color:var(--muted);font-size:.9rem}
-.ilist{list-style:none;margin:0;padding:0;columns:2 230px;column-gap:20px}
-.ilist li{break-inside:avoid;padding:1px 0}
-.ilist .link{min-height:34px;text-align:start}
+/* אינדקס הקטגוריות: מתקפל ועדין */
+.idx{background:#fff;border:2px solid var(--line);border-radius:18px;padding:0 14px}
+.idx>summary{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:50px;align-content:center;cursor:pointer;font:700 1.05rem Fredoka,sans-serif}
+.idx>summary small{font:600 .85rem Assistant,sans-serif;color:var(--muted)}
+.idx[open]{padding-bottom:12px}
+.irow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 0;border-top:1px solid var(--line)}
+.irow h3{font-size:.85rem;color:var(--muted);margin:0;flex:0 0 100%}
+.ipills{display:flex;flex-wrap:wrap;gap:6px}
+.ipill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 12px;border-radius:99px;border:1.5px solid var(--c);background:var(--soft);font-weight:700;font-size:.9rem}
+.ipill em{font-style:normal;font-weight:600;font-size:.75rem;background:#fff;border-radius:99px;padding:0 7px}
+.ifull{margin-top:8px;border-top:1px solid var(--line)}
+.ifull summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:.9rem;cursor:pointer}
+.ifull h4{margin:14px 0 4px;font-size:.95rem;border-inline-start:5px solid var(--c);padding-inline-start:8px}
+.ifull h4 span{font-weight:600;color:var(--muted);font-size:.8rem}
+.ilist{list-style:none;margin:0;padding:0;columns:2 220px;column-gap:18px}
+.ilist li{break-inside:avoid}
+.ilist .link{min-height:32px;text-align:start;font-size:.9rem;font-weight:600}
 .grid .gsec{grid-column:1/-1;font-size:1.9rem;margin:34px 0 0;background:var(--ink);color:#fff;border-radius:16px;padding:6px 16px}
