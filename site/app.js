@@ -5,7 +5,7 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('bn:'+k))??d;}catch{return d;}},set(k,v){try{localStorage.setItem('bn:'+k,JSON.stringify(v));}catch{}}};
 const byId=id=>games.find(g=>g.id===id);
-const main=games.filter(g=>!g.legacy), nmine=main.filter(g=>g.mine).length, nold=games.length-main.length;
+const main=games, nmine=main.filter(g=>g.mine).length;
 const pic=g=>g.art?window.scene.draw(g.art,g.name):A.buddy(g.theme,g.cover?'blind':undefined);
 const isPlan=g=>g.cat===4||g.cat===6;
 const readyText='מכסים עיניים רק בהסכמה, בבד אישי ונקי, ואפשר להסיר בכל רגע.';
@@ -15,6 +15,9 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 
 /* ---------- שלד ---------- */
 const themeKeys=Object.keys(themeNames);
+const SECTIONS=[['בתנועה, בחושך ובטבע',['e','t','n','b']],['חושים',['s','l','k']],['גיבוש והיכרות',['o','c','z','g']],['על השולחן ובישיבה',['u','v']],['מחוברת המשחקים',['y','m','r','q','h']],['פעילויות גדולות',['w']]];
+const BLURB={e:'לרוץ, להתגנב ולמצוא דרך בעיניים מכוסות',t:'להוביל ולהיות מובילים, צעד אחרי צעד',n:'בחוץ, ליד המדורה ובין העצים',b:'דגלים, זנבות וקשרים עם הבד עצמו',s:'ריח, טעם, מגע וקול',l:'להאזין, לזכור ולזהות צלילים',k:'לזהות בד, צורה וחפץ רק במגע',o:'להכיר שמות, לצחוק ולהתחמם',c:'משימות שדורשות שיתוף פעולה',z:'לסכם, להקשיב ולהיפרד',g:'מפגשים שלמים עם לוח זמנים',u:'בנייה, קיפול וסידור על השולחן, וגם משחקי בד',v:'לתת הוראות, לשאול ולהבין זה את זה',y:'מתודות למעגל ישיבה',m:'עמידה, כינוס פתיחה ומשחקי חדר',r:'כל סוגי התופסת',q:'מרוצים ליחידים ולקבוצות',h:'משחקים לפעולת חנוכה',w:'פעילויות לערב שלם'};
+const countOf=k=>games.filter(g=>g.key===k).length;
 const hang=['e','t','s','n','b'].map(k=>[themeNames[k],20+themeKeys.indexOf(k),{e:'בחושך',t:'אמון',s:'חושים',n:'טבע ואש',b:'בנדנות'}[k]]);
 const tabs=[['home','home','כל המשחקים'],['play','play','על המסך'],['tools','tools','כלים'],['plan','plan','המערך שלי']];
 $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילויות</a>
@@ -33,10 +36,19 @@ $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילו
  </div>
 </section>
 
+<section id="index" class="section" aria-labelledby="index-title">
+ <h2 id="index-title">אינדקס הקטגוריות</h2>
+ <p class="lead">${themeKeys.length} קטגוריות, ${main.length} משחקים. לוחצים על קטגוריה כדי לראות את כל המשחקים שבה.</p>
+ ${SECTIONS.map(([t,ks])=>`<h3 class="isec">${t}</h3><div class="itiles">${ks.map(k=>{const th=A.themes[themeNames[k]];return `<button type="button" class="itile" data-jump="${20+themeKeys.indexOf(k)}" style="--c:${th.c};--soft:${th.soft}">${A.buddy(themeNames[k])}<b>${themeNames[k]}</b><small>${BLURB[k]}</small><em>${countOf(k)} משחקים</em></button>`;}).join('')}</div>`).join('')}
+ <details class="ifull"><summary>אינדקס מלא: כל המשחקים לפי קטגוריה</summary>
+ ${SECTIONS.map(([t,ks])=>`<h3 class="isec">${t}</h3>${ks.map(k=>`<h4 style="--c:${A.themes[themeNames[k]].c}">${themeNames[k]} <span>${countOf(k)}</span></h4><ul class="ilist">${games.filter(g=>g.key===k).map(g=>`<li><button type="button" class="link" data-open="${g.id}">${E(g.name)}</button></li>`).join('')}</ul>`).join('')}`).join('')}
+ </details>
+</section>
+
 <section id="library" class="section" aria-labelledby="library-title">
  <h2 id="library-title">מה משחקים היום?</h2>
  <div class="search">${A.icon('search')}<label class="sr" for="query">חיפוש</label><input id="query" type="search" placeholder="חפשו: ריח, דגל, זיכרון..."></div>
- <div class="chips" id="chips" aria-label="סוג פעילות">${[[-1,'הכול'],[17,'שלנו'],[7,'עם כיסוי עיניים'],[8,'בלי כיסוי'],...themeKeys.map((k,i)=>[20+i,themeNames[k]]),[18,'המועדפים שלי'],[9,`המאגר הקודם (${nold})`]].map(([i,c])=>`<button type="button" data-cat="${i}" aria-pressed="${i===-1}">${c}</button>`).join('')}</div>
+ <div class="chips" id="chips" aria-label="סוג פעילות">${[[-1,'הכול'],[17,'שלנו'],[7,'עם כיסוי עיניים'],[8,'בלי כיסוי'],[18,'המועדפים שלי']].map(([i,c])=>`<button type="button" data-cat="${i}" aria-pressed="${i===-1}">${c}</button>`).join('')}</div>
  <div class="filter">
   <label>${A.icon('age')}<span>גיל צעיר ביותר</span><select id="age"><option value="">כל גיל</option>${[6,7,8,9,10,11,12,13,14,15,16,18].map(a=>`<option value="${a}">${a}</option>`).join('')}</select></label>
   <label>${A.icon('people')}<span>כמה אתם</span><input type="number" min="1" max="60" inputmode="numeric" id="people" placeholder="12"></label>
@@ -64,7 +76,7 @@ $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילו
 /* ---------- ספרייה ---------- */
 let cat=-1,page=12;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[֑-ֽֿ-ׇ]/g,'').replace(/["״׳']/g,'');
-const match={[-1]:g=>!g.legacy,7:g=>!g.legacy&&g.cover,8:g=>!g.legacy&&!g.cover,9:g=>g.legacy,17:g=>g.mine,18:g=>favs.has(g.id)};
+const match={[-1]:g=>true,7:g=>g.cover,8:g=>!g.cover,17:g=>g.mine,18:g=>favs.has(g.id)};
 themeKeys.forEach((k,i)=>match[20+i]=g=>g.key===k);
 function result(){const words=norm($('#query').value).trim().split(/\s+/).filter(Boolean),age=+$('#age').value,size=+$('#people').value,t=+$('#time').value;
  return games.filter(g=>match[cat](g)&&(!age||g.age<=age)&&(!size||(size>=g.lo&&size<=g.hi))&&(!t||g.time<=t)&&words.every(w=>norm([g.name,g.goal,g.theme,cats[g.cat],g.gear,g.prep,...g.steps,g.question,g.safe,g.mine?'שלנו':''].join(' ')).includes(w)));}
@@ -75,7 +87,7 @@ function card(g){const t=A.themes[g.theme];return `<article class="card" style="
  <h3>${E(g.name)}</h3><p>${E(g.goal)}</p>${meta(g)}</button>
  <button type="button" class="add" data-add="${g.id}" aria-pressed="${plan.includes(g.id)}" aria-label="הוספה למערך: ${E(g.name)}">${A.icon(plan.includes(g.id)?'check':'plus')}</button></article>`;}
 function render(){const found=result();page=Infinity;$('#count').textContent=`${found.length} משחקים`;$('#more').hidden=found.length<=page;
- $('#cards').innerHTML=found.length?(cat===-1?themeKeys.map(k=>{const l=found.filter(g=>g.key===k).sort((a,b)=>a.mine-b.mine);return l.length?`<h3 class="group">${themeNames[k]} <span>${l.length} משחקים</span></h3>${l.map(card).join('')}`:'';}).join(''):found.map(card).join('')):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
+ $('#cards').innerHTML=found.length?(cat===-1?SECTIONS.map(([t,ks])=>`<h2 class="gsec">${t}</h2>`+ks.map(k=>{const l=found.filter(g=>g.key===k).sort((a,b)=>a.mine-b.mine);return l.length?`<h3 class="group">${themeNames[k]} <span>${l.length} משחקים</span></h3>${l.map(card).join('')}`:'';}).join('')).join(''):found.map(card).join('')):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
 function selectCat(k){cat=k;page=12;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
 function reset(k=-1){for(const i of ['query','age','people','time'])$('#'+i).value='';selectCat(k);}
 const jump=k=>{reset(k);$('#library').scrollIntoView();};
