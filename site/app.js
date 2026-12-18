@@ -86,7 +86,7 @@ const match={[-1]:g=>true,7:g=>g.cover,8:g=>!g.cover,17:g=>g.mine,18:g=>favs.has
 themeKeys.forEach((k,i)=>match[20+i]=g=>g.key===k);
 const ageFloor=a=>a>=16?10:a>=13?9:Math.max(0,a-4);
 const noGear=g=>{const x=String(g.gear||'');return !x||/^(בלי ציוד|אין|ללא)/.test(x)||!x.replace(/בנדנ\S*|כיסוי\S*|שתי|שני|לכל|זוג|משתתף|צבעוניות|[,\s]/g,'');};
-let lim=12,seed=0;
+let lim=24,seed=0;
 const rnd=n=>{let x=n*9301+49297;return()=>((x=(x*9301+49297)%233280)/233280);};
 function result(){const words=norm($('#query').value).trim().split(/\s+/).filter(Boolean),age=+$('#age').value,size=+$('#people').value,t=+$('#time').value,pl=$('#place').value,ge=$('#gear').value;
  return games.filter(g=>match[cat](g)&&(!pl||(pl==='in')===/^room/.test(g.art||''))&&(!ge||noGear(g))&&(!age||(g.age<=age&&g.age>=ageFloor(age)))&&(!size||(size>=g.lo&&size<=g.hi))&&(!t||g.time<=t)&&words.every(w=>norm([g.name,g.goal,g.theme,cats[g.cat],g.gear,g.prep,...g.steps,g.question,g.safe,g.mine?'שלנו':''].join(' ')).includes(w)));}
@@ -100,10 +100,10 @@ function render(){let found=result();const total=found.length;
  if(seed){const r=rnd(seed);found=found.map(g=>[r(),g]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}else found=found.slice().sort((a,b)=>b.mine-a.mine);
  const shown=found.slice(0,lim);
  $('#count').textContent=total>shown.length?`${total} משחקים מתאימים · מוצגים ${shown.length}`:`${total} משחקים`;
- const more=$('#more');more.hidden=total<=shown.length;more.textContent=`עוד ${Math.min(12,total-shown.length)} מתוך ${total-shown.length}`;
- const h=$('#hint');h.hidden=total<=12;h.textContent='יש הרבה? צמצמו לפי גיל, כמות משתתפים, זמן, מקום וציוד, או לחצו על ״הציעו לי 5״.';
+ const more=$('#more');more.hidden=total<=shown.length;more.textContent=`עוד ${Math.min(24,total-shown.length)} משחקים`;let all=$('#all');if(!all){all=document.createElement('button');all.id='all';all.type='button';all.className='btn more';all.onclick=()=>{lim=Infinity;render();};more.after(all);}all.hidden=total<=shown.length;all.textContent=`הצג את כל ${total}`;
+ const h=$('#hint');h.hidden=total<=24;h.textContent='יש הרבה? צמצמו לפי גיל, כמות משתתפים, זמן, מקום וציוד, או לחצו על ״הציעו לי 5״.';
  $('#cards').innerHTML=shown.length?shown.map(card).join(''):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
-function selectCat(k){cat=k;lim=12;seed=0;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
+function selectCat(k){cat=k;lim=24;seed=0;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
 function reset(k=-1){for(const i of ['query','age','people','time','place','gear'])$('#'+i).value='';selectCat(k);}
 const drawer=o=>{const d=$('#drawer'),sc=$('#scrim');d.classList.toggle('on',!!o);d.setAttribute('aria-hidden',!o);sc.hidden=!o;document.body.classList.toggle('noscroll',!!o);};
 const jump=k=>{reset(k);drawer(0);$('#library').scrollIntoView();};
@@ -182,8 +182,8 @@ document.addEventListener('click',e=>{if(e.target.id==='scrim')return drawer(0);
  else if(d.move){const [n,s]=d.move.split(',').map(Number);[plan[n],plan[n+s]]=[plan[n+s],plan[n]];savePlan();renderPlan();}
 });
 $('#detail').addEventListener('close',()=>{if(location.hash.startsWith('#game-'))history.replaceState(null,'','#home');});
-for(const i of ['query','age','people','time','place','gear'])$('#'+i).addEventListener('input',()=>{lim=12;seed=0;render();});
-$('#more').onclick=()=>{lim+=12;render();};$('#pick').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;lim=5;render();$('#cards').scrollIntoView({block:'start'});};$('#reset').onclick=()=>reset();
+for(const i of ['query','age','people','time','place','gear'])$('#'+i).addEventListener('input',()=>{lim=24;seed=0;render();});
+$('#more').onclick=()=>{lim+=24;render();};$('#pick').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;lim=5;render();$('#cards').scrollIntoView({block:'start'});};$('#reset').onclick=()=>reset();
 $('#start-mine').onclick=()=>jump(17);
 $('#random').onclick=()=>{let l=result();if(!l.length){reset();l=result();}detail(l[Math.floor(Math.random()*l.length)].id);};
 let pending;
