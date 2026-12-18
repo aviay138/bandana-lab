@@ -53,7 +53,7 @@ $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילו
  <div class="search">${A.icon('search')}<label class="sr" for="query">חיפוש</label><input id="query" type="search" placeholder="חפשו: ריח, דגל, זיכרון..."></div>
  <div class="chips" id="chips" aria-label="סוג פעילות"><button type="button" class="menubtn" data-drawer="1">☰ קטגוריות</button>${[[-1,'הכול'],[17,'שלנו'],[7,'עם כיסוי עיניים'],[8,'בלי כיסוי'],...themeKeys.map((k,i)=>[20+i,themeNames[k]]),[18,'המועדפים שלי']].map(([i,c])=>`<button type="button" data-cat="${i}" aria-pressed="${i===-1}">${c}</button>`).join('')}</div>
  <div class="filter">
-  <label>${A.icon('age')}<span>גיל צעיר ביותר</span><select id="age"><option value="">כל גיל</option>${[6,7,8,9,10,11,12,13,14,15,16,18].map(a=>`<option value="${a}">${a}</option>`).join('')}</select></label>
+  <label>${A.icon('age')}<span>הגיל שלכם</span><select id="age"><option value="">כל גיל</option>${[6,7,8,9,10,11,12,13,14,15,16,18].map(a=>`<option value="${a}">${a}</option>`).join('')}</select></label>
   <label>${A.icon('people')}<span>כמה אתם</span><input type="number" min="1" max="60" inputmode="numeric" id="people" placeholder="12"></label>
   <label><span>מקום</span><select id="place"><option value="">בפנים או בחוץ</option><option value="in">בפנים / בחדר</option><option value="out">בחוץ / בשטח</option></select></label>
   <label><span>ציוד</span><select id="gear"><option value="">כל ציוד</option><option value="no">בלי ציוד מיוחד</option></select></label>
@@ -84,11 +84,12 @@ let cat=-1,page=12;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[֑-ֽֿ-ׇ]/g,'').replace(/["״׳']/g,'');
 const match={[-1]:g=>true,7:g=>g.cover,8:g=>!g.cover,17:g=>g.mine,18:g=>favs.has(g.id)};
 themeKeys.forEach((k,i)=>match[20+i]=g=>g.key===k);
+const ageFloor=a=>a>=16?10:a>=13?9:Math.max(0,a-4);
 const noGear=g=>{const x=String(g.gear||'');return !x||/^(בלי ציוד|אין|ללא)/.test(x)||!x.replace(/בנדנ\S*|כיסוי\S*|שתי|שני|לכל|זוג|משתתף|צבעוניות|[,\s]/g,'');};
 let lim=12,seed=0;
 const rnd=n=>{let x=n*9301+49297;return()=>((x=(x*9301+49297)%233280)/233280);};
 function result(){const words=norm($('#query').value).trim().split(/\s+/).filter(Boolean),age=+$('#age').value,size=+$('#people').value,t=+$('#time').value,pl=$('#place').value,ge=$('#gear').value;
- return games.filter(g=>match[cat](g)&&(!pl||(pl==='in')===/^room/.test(g.art||''))&&(!ge||noGear(g))&&(!age||g.age<=age)&&(!size||(size>=g.lo&&size<=g.hi))&&(!t||g.time<=t)&&words.every(w=>norm([g.name,g.goal,g.theme,cats[g.cat],g.gear,g.prep,...g.steps,g.question,g.safe,g.mine?'שלנו':''].join(' ')).includes(w)));}
+ return games.filter(g=>match[cat](g)&&(!pl||(pl==='in')===/^room/.test(g.art||''))&&(!ge||noGear(g))&&(!age||(g.age<=age&&g.age>=ageFloor(age)))&&(!size||(size>=g.lo&&size<=g.hi))&&(!t||g.time<=t)&&words.every(w=>norm([g.name,g.goal,g.theme,cats[g.cat],g.gear,g.prep,...g.steps,g.question,g.safe,g.mine?'שלנו':''].join(' ')).includes(w)));}
 const meta=g=>`<span class="metas"><span>${A.icon('clock')}${g.time} דק׳</span><span>${A.icon('age')}מגיל ${g.age}</span><span>${A.icon('people')}${g.lo}–${g.hi}</span></span>`;
 function card(g){const t=A.themes[g.theme];return `<article class="card" style="--c:${t.c};--soft:${t.soft}">
  <button type="button" class="open" data-open="${g.id}"><span class="art${g.art?' has-scene':''}">${pic(g)}</span>
