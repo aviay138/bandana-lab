@@ -167,3 +167,7 @@ html #drawer.on{transform:none;visibility:visible}
 .noscroll{overflow:hidden}
 .menubtn{flex:none;font-weight:700;background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
 .idx{display:none}
+
+.pickbtn{min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--ink);background:var(--yellow,#ffd43b);font-weight:700}
+.toolbar{gap:10px;flex-wrap:wrap}
+.hint{margin:4px 2px 10px;color:var(--muted);font-size:.9rem}

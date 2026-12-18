@@ -55,9 +55,12 @@ $('#bandana').innerHTML=`<a class="skip" href="#library">דילוג לפעילו
  <div class="filter">
   <label>${A.icon('age')}<span>גיל צעיר ביותר</span><select id="age"><option value="">כל גיל</option>${[6,7,8,9,10,11,12,13,14,15,16,18].map(a=>`<option value="${a}">${a}</option>`).join('')}</select></label>
   <label>${A.icon('people')}<span>כמה אתם</span><input type="number" min="1" max="60" inputmode="numeric" id="people" placeholder="12"></label>
+  <label><span>מקום</span><select id="place"><option value="">בפנים או בחוץ</option><option value="in">בפנים / בחדר</option><option value="out">בחוץ / בשטח</option></select></label>
+  <label><span>ציוד</span><select id="gear"><option value="">כל ציוד</option><option value="no">בלי ציוד מיוחד</option></select></label>
   <label>${A.icon('clock')}<span>זמן פנוי</span><select id="time"><option value="">כל משך</option>${[10,15,20,30,45,60].map(t=>`<option value="${t}">עד ${t} דק׳</option>`).join('')}</select></label>
  </div>
- <div class="toolbar"><b id="count" aria-live="polite"></b><button type="button" class="link" id="reset">איפוס</button></div>
+ <div class="toolbar"><b id="count" aria-live="polite"></b><button type="button" class="pickbtn" id="pick">🎲 הציעו לי 5</button><button type="button" class="link" id="reset">איפוס</button></div>
+ <p class="hint" id="hint" hidden></p>
  <div class="grid" id="cards"></div>
  <button type="button" class="btn more" id="more">עוד פעילויות</button>
 </section>
@@ -81,18 +84,26 @@ let cat=-1,page=12;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[֑-ֽֿ-ׇ]/g,'').replace(/["״׳']/g,'');
 const match={[-1]:g=>true,7:g=>g.cover,8:g=>!g.cover,17:g=>g.mine,18:g=>favs.has(g.id)};
 themeKeys.forEach((k,i)=>match[20+i]=g=>g.key===k);
-function result(){const words=norm($('#query').value).trim().split(/\s+/).filter(Boolean),age=+$('#age').value,size=+$('#people').value,t=+$('#time').value;
- return games.filter(g=>match[cat](g)&&(!age||g.age<=age)&&(!size||(size>=g.lo&&size<=g.hi))&&(!t||g.time<=t)&&words.every(w=>norm([g.name,g.goal,g.theme,cats[g.cat],g.gear,g.prep,...g.steps,g.question,g.safe,g.mine?'שלנו':''].join(' ')).includes(w)));}
+const noGear=g=>{const x=String(g.gear||'');return !x||/^(בלי ציוד|אין|ללא)/.test(x)||!x.replace(/בנדנ\S*|כיסוי\S*|שתי|שני|לכל|זוג|משתתף|צבעוניות|[,\s]/g,'');};
+let lim=12,seed=0;
+const rnd=n=>{let x=n*9301+49297;return()=>((x=(x*9301+49297)%233280)/233280);};
+function result(){const words=norm($('#query').value).trim().split(/\s+/).filter(Boolean),age=+$('#age').value,size=+$('#people').value,t=+$('#time').value,pl=$('#place').value,ge=$('#gear').value;
+ return games.filter(g=>match[cat](g)&&(!pl||(pl==='in')===/^room/.test(g.art||''))&&(!ge||noGear(g))&&(!age||g.age<=age)&&(!size||(size>=g.lo&&size<=g.hi))&&(!t||g.time<=t)&&words.every(w=>norm([g.name,g.goal,g.theme,cats[g.cat],g.gear,g.prep,...g.steps,g.question,g.safe,g.mine?'שלנו':''].join(' ')).includes(w)));}
 const meta=g=>`<span class="metas"><span>${A.icon('clock')}${g.time} דק׳</span><span>${A.icon('age')}מגיל ${g.age}</span><span>${A.icon('people')}${g.lo}–${g.hi}</span></span>`;
 function card(g){const t=A.themes[g.theme];return `<article class="card" style="--c:${t.c};--soft:${t.soft}">
  <button type="button" class="open" data-open="${g.id}"><span class="art${g.art?' has-scene':''}">${pic(g)}</span>
  <span class="tagrow"><span class="pill">${E(g.theme)}</span>${isPlan(g)?'<span class="pill alt">מערך</span>':''}${g.mine?'<span class="pill new">שלנו</span>':''}${g.cover?'<span class="pill alt">בכיסוי</span>':''}</span>
  <h3>${E(g.name)}</h3><p>${E(g.goal)}</p>${meta(g)}</button>
  <button type="button" class="add" data-add="${g.id}" aria-pressed="${plan.includes(g.id)}" aria-label="הוספה למערך: ${E(g.name)}">${A.icon(plan.includes(g.id)?'check':'plus')}</button></article>`;}
-function render(){const found=result();page=Infinity;$('#count').textContent=`${found.length} משחקים`;$('#more').hidden=found.length<=page;
- $('#cards').innerHTML=found.length?(cat===-1?SECTIONS.map(([t,ks])=>`<h2 class="gsec">${t}</h2>`+ks.map(k=>{const l=found.filter(g=>g.key===k).sort((a,b)=>a.mine-b.mine);return l.length?`<h3 class="group">${themeNames[k]} <span>${l.length} משחקים</span></h3>${l.map(card).join('')}`:'';}).join('')).join(''):found.map(card).join('')):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
-function selectCat(k){cat=k;page=12;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
-function reset(k=-1){for(const i of ['query','age','people','time'])$('#'+i).value='';selectCat(k);}
+function render(){let found=result();const total=found.length;
+ if(seed){const r=rnd(seed);found=found.map(g=>[r(),g]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}else found=found.slice().sort((a,b)=>b.mine-a.mine);
+ const shown=found.slice(0,lim);
+ $('#count').textContent=total>shown.length?`${total} משחקים מתאימים · מוצגים ${shown.length}`:`${total} משחקים`;
+ const more=$('#more');more.hidden=total<=shown.length;more.textContent=`עוד ${Math.min(12,total-shown.length)} מתוך ${total-shown.length}`;
+ const h=$('#hint');h.hidden=total<=12;h.textContent='יש הרבה? צמצמו לפי גיל, כמות משתתפים, זמן, מקום וציוד, או לחצו על ״הציעו לי 5״.';
+ $('#cards').innerHTML=shown.length?shown.map(card).join(''):`<div class="empty">${A.buddy('הקשבה')}<p>${cat===18&&!favs.size?'עוד אין מועדפים. פתחו פעילות ולחצו על הלב.':'לא מצאנו פעילות כזו. נסו להסיר סינון או לקצר את החיפוש.'}</p></div>`;}
+function selectCat(k){cat=k;lim=12;seed=0;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cat===k)));render();}
+function reset(k=-1){for(const i of ['query','age','people','time','place','gear'])$('#'+i).value='';selectCat(k);}
 const drawer=o=>{const d=$('#drawer'),sc=$('#scrim');d.classList.toggle('on',!!o);d.setAttribute('aria-hidden',!o);sc.hidden=!o;document.body.classList.toggle('noscroll',!!o);};
 const jump=k=>{reset(k);drawer(0);$('#library').scrollIntoView();};
 
@@ -170,8 +181,8 @@ document.addEventListener('click',e=>{if(e.target.id==='scrim')return drawer(0);
  else if(d.move){const [n,s]=d.move.split(',').map(Number);[plan[n],plan[n+s]]=[plan[n+s],plan[n]];savePlan();renderPlan();}
 });
 $('#detail').addEventListener('close',()=>{if(location.hash.startsWith('#game-'))history.replaceState(null,'','#home');});
-for(const i of ['query','age','people','time'])$('#'+i).addEventListener('input',()=>{page=12;render();});
-$('#more').onclick=()=>{page+=12;render();};$('#reset').onclick=()=>reset();
+for(const i of ['query','age','people','time','place','gear'])$('#'+i).addEventListener('input',()=>{lim=12;seed=0;render();});
+$('#more').onclick=()=>{lim+=12;render();};$('#pick').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;lim=5;render();$('#cards').scrollIntoView({block:'start'});};$('#reset').onclick=()=>reset();
 $('#start-mine').onclick=()=>jump(17);
 $('#random').onclick=()=>{let l=result();if(!l.length){reset();l=result();}detail(l[Math.floor(Math.random()*l.length)].id);};
 let pending;
